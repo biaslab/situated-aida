@@ -1,9 +1,4 @@
-
-using Pkg
-
-# Pkg.add("DataStructures")
-# Pkg.add("DSP")
-# Pkg.add("LinearAlgebra")
+# Dependencies managed via Project.toml
 using DataStructures
 using DSP
 using LinearAlgebra

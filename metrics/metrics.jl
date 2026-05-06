@@ -4,26 +4,13 @@ Integrates PESQ, STOI, and DNSMOS for quality assessment
 """
 
 module Metrics
-import Pkg; Pkg.add("CSV")
-Pkg.add("DataFrames")
-Pkg.add("JSON3")
-Pkg.add("Logging")
-Pkg.add("Statistics")
-Pkg.add("Random")
-Pkg.add("WAV")
-Pkg.add("Dates")
-import Pkg; Pkg.add("PyCall")
+# Dependencies managed via Project.toml
 using CSV
 using DataFrames
 using JSON3
 using Logging
 using Statistics
 using Random
-
-# ENV["PYTHON"] = "/Users/raphaeltresor/miniconda3/envs/pesq_env/bin/python"
-# using Pkg
-# Pkg.build("PyCall")
-# @show PyCall.python
 
 using PyCall
 using WAV
@@ -130,93 +117,6 @@ function stoi_score(reference::Vector{Float64}, denoised::Vector{Float64}, fs::I
         rethrow(e)
     end
 end
-
-# """
-# Calculate DNSMOS (Deep Noise Suppression Mean Opinion Score) using Microsoft's DNSMOS P.835
-
-# Reference:
-# Reddy, C. K. A., Gopal, V., & Cutler, R. (2022). DNSMOS P.835: A non-intrusive perceptual 
-# objective speech quality metric to evaluate noise suppressors. ICASSP 2022 IEEE International 
-# Conference on Acoustics, Speech and Signal Processing (ICASSP), IEEE.
-
-# Citation:
-# @inproceedings{reddy2022dnsmos,
-#   title={DNSMOS P.835: A non-intrusive perceptual objective speech quality metric to evaluate noise suppressors},
-#   author={Reddy, Chandan KA and Gopal, Vishak and Cutler, Ross},
-#   booktitle={ICASSP 2022 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
-#   year={2022},
-#   organization={IEEE}
-# }
-
-# Parameters:
-# - processed: Processed audio signal as Vector{Float64}
-# - fs: Sample rate in Hz (must be 16000 Hz)
-
-# Returns:
-# - Dict{String, Float64}: Dictionary containing SIG, BAK, and OVRL scores
-# """
-# function dnsmos_score(processed::Vector{Float64}, fs::Int)::Dict{String, Float64}
-    
-#     if fs != 16000
-#         error("DNSMOS only supports 16000 Hz sample rate, got $fs Hz")
-#     end
-    
-#     if dnsmos_module[] === nothing
-#         error("DNSMOS module not available. Please install dnsmos: pip install dnsmos")
-#     end
-    
-#     try
-#         # DNSMOS API: dnsmos(processed_audio, sample_rate) - returns dict with SIG, BAK, OVRL
-#         scores = dnsmos_module[].dnsmos(processed, fs)
-#         return Dict{String, Float64}(
-#             "SIG" => Float64(scores["SIG"]),
-#             "BAK" => Float64(scores["BAK"]),
-#             "OVRL" => Float64(scores["OVRL"])
-#         )
-#     catch e
-#         @error "DNSMOS calculation failed" exception=(e, catch_backtrace())
-#         rethrow(e)
-#     end
-# end
-
-
-
-# """
-# Evaluate all metrics for a reference-processed pair
-
-# Parameters:
-# - reference: Reference audio signal as Vector{Float64}
-# - denoised: Denoised audio signal as Vector{Float64}
-# - fs: Sample rate in Hz (must be 16000 Hz)
-
-# Returns:
-# - Dict{String, Float64}: Dictionary containing all metric scores (PESQ, STOI, SIG, BAK, OVRL)
-# """
-# function evaluate_all(reference::Vector{Float64}, denoised::Vector{Float64}, fs::Int)::Dict{String, Float64}
-    
-#     # Validate inputs first
-#     if isempty(reference) || isempty(denoised)
-#         error("Signals cannot be empty")
-#     end
-    
-#     if length(reference) != length(denoised)
-#         error("Signal length mismatch: reference=$(length(reference)) samples, denoised=$(length(denoised)) samples")
-#     end
-    
-#     results = Dict{String, Float64}()
-    
-#     # Calculate PESQ and STOI
-#     results["PESQ"] = pesq_score(reference, denoised, fs)
-#     results["STOI"] = stoi_score(reference, denoised, fs)
-    
-#     # Calculate DNSMOS (returns dict with SIG, BAK, OVRL)
-#     dnsmos_scores = dnsmos_score(denoised, fs)
-#     results["SIG"] = dnsmos_scores["SIG"]
-#     results["BAK"] = dnsmos_scores["BAK"]
-#     results["OVRL"] = dnsmos_scores["OVRL"]
-    
-#     return results
-# end
 
 """
 Get available metrics

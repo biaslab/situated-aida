@@ -2,11 +2,7 @@
 include("../sound_processing/world.jl")
 include("../metrics/metrics.jl")
 using Random
-using Pkg
-Pkg.add("CSV")
-Pkg.add("DataFrames")
-Pkg.add("JSON3")
-
+# Dependencies managed via Project.toml
 using CSV
 using DataFrames
 using Statistics
@@ -139,8 +135,8 @@ function run_experiment(Λ::Float64, u_0::Float64, τ::Float64, β::Float64, θ_
                     RxEnvironments.send!(agent, env, feedback)
                     push!(results[:θ_est], pre_agent.user_preference[:θ_mean])
                     push!(results[:θ_var], pre_agent.user_preference[:θ_var])
-                    sleep(1)
-                else 
+                    sleep(1) # NOTE: RxEnvironments timing; can be removed to speed up batch runs
+                else
                     break
                 end
             end

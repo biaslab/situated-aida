@@ -88,7 +88,7 @@ function run_experiment(θ::Float64, Λ::Float64, u_0::Float64, τ::Float64, β:
                 RxEnvironments.send!(env, agent, action)
                 push!(results[:θ_est], pre_agent.user_preference[:θ_mean])
                 push!(results[:θ_var], pre_agent.user_preference[:θ_var])
-                sleep(1)
+                sleep(1) # NOTE: RxEnvironments timing; can be removed to speed up batch runs
             end
             
             u_0 = back_transform(pre_agent.user_preference[:θ_mean]) #setting the default to the estimated user preferred setting
@@ -137,62 +137,30 @@ Result = batch_experiment(Λ_real, θ_real, u_0_used, τ_real, β_real, θ_prior
 
 
 ## Save Results
-using Pkg
-Pkg.add("CSV")
-Pkg.add("DataFrames")
-Pkg.add("JSON3")
-using CSV
-using DataFrames
-using Statistics
-using JSON3
-
-# Example data
-experiments = [
-    (0.1, 0.5, Dict("accuracy" => [0.8, 0.85], "loss" => [0.3, 0.25])),
-    (0.2, 0.6, Dict("accuracy" => [0.82, 0.88], "loss" => [0.28, 0.22]))
-]
-
+using CSV, DataFrames, Statistics, JSON3
 
 rows = []
+seeds = [1235, 1236, 1237, 1238, 1239]
 
-for (Λ, θ, u_0, τ, β, θ_prior_var_init,result) in Result
-    push!(rows, (
-        Λ = Λ,
-        θ = θ,
-        u_0_init = u_0,
-        τ = τ,
-        β = β,
-        θ_prior_var_init = θ_prior_var_init,
-        planning =   JSON3.write(results[:planning]),
-        feedbacks = JSON3.write(results[:feedbacks]),
-        u_0 = JSON3.write(results[:u_0]),
-        θ_est = JSON3.write(results[:θ_est]),
-        θ_var = JSON3.write(results[:θ_var]) 
-    ))
+for (Λ, θ, u_0, τ, β, θ_prior_var_init, result_dict) in Result
+    for i in 1:length(result_dict)
+        push!(rows, (
+            Λ = Λ,
+            θ = θ,
+            u_0_init = u_0,
+            τ = τ,
+            β = β,
+            seed = seeds[i],
+            θ_prior_var_init = θ_prior_var_init,
+            planning = JSON3.write(result_dict[i][:planning]),
+            feedbacks = JSON3.write(result_dict[i][:feedbacks]),
+            u_0 = JSON3.write(result_dict[i][:u_0]),
+            θ_est = JSON3.write(result_dict[i][:θ_est]),
+            θ_var = JSON3.write(result_dict[i][:θ_var])
+        ))
+    end
 end
 
 df = DataFrame(rows)
-CSV.write("results/experiment_results.csv", df)
-
-
-## Data Analysis
-
-df = CSV.read("experiment_results.csv", DataFrame)
-
-
-has_negative_theta_var(s) = try
-    arr = JSON3.read(String(s))       
-    any(<(0), arr) |> x -> x == false ? false : true  
-catch
-    false                             
-end
-
-# Filter
-df_neg = filter(row -> has_negative_theta_var(row."θ_var"), df)
-
-# Results
-println("Nombre de lignes avec θ_var négatif : ", nrow(df_neg))
-CSV.write("experiment_results_neg.csv", df_neg)
-
-
+CSV.write("results/experiment_results_2_scannings.csv", df)
 

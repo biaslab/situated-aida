@@ -1,23 +1,7 @@
-#Implementation of a user model for updating its happiness and comnputuing its feedback in a hearing aid context
-using Distributions
-using Random
-using StatsFuns: normcdf, normpdf 
-import Pkg; Pkg.add("FunctionWrappers")
-using FunctionWrappers
+# Implementation of a user model for updating its happiness and computing its feedback in a hearing aid context
+# Types Feedback, Setting, FeedbackFunc are defined in src/common.jl
 
-
-struct Feedback 
-    data::Union{Bool,Nothing}
-end
-
-struct Setting{T}
-    parameters::T
-end
-
-# Function to compute feedback based on the user and a setting.
-const FeedbackFunc{T} = FunctionWrappers.FunctionWrapper{Feedback, Tuple{Setting{T},Float64}} 
-
-struct HAUser{T} 
+struct HAUser{T}
     compute_feedback::FeedbackFunc{T}
     memory_state::Dict{Symbol,Any}
 end

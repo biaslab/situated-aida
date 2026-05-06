@@ -1,9 +1,4 @@
-using Pkg
-Pkg.add("Manifolds")
-Pkg.add("QuadGK")
-# Pkg.add("ExponentialFamilyManifolds")
-# Pkg.add("ExponentialFamily")
-# Pkg.add("ClosedFormExpectations")
+# Dependencies managed via Project.toml
 using StatsFuns: normpdf
 using LinearAlgebra, ExponentialFamilyManifolds, ExponentialFamily, Distributions, Plots,  Manopt, ClosedFormExpectations, Manifolds, Random
 using QuadGK
@@ -119,17 +114,7 @@ function backard_message(Λ, u_0,u_t,m_h,v_h, t,nb_sample=100; rng = MersenneTwi
     return expectF
 end
 
-function logit(x::Float64)
-    return  log(x/(1-x))
-end
-
-function inverse_logit(x::Float64)
-    return exp(x)/(1+exp(x))
-end
-
-transform = logit
-back_transform = inverse_logit
-
+# logit, inverse_logit, transform, back_transform are defined in src/common.jl
 
 function forward_message(Λ::Float64, u_0::Float64,u_t::Float64, m_θ::Float64, v_θ::Float64, t::Float64,nb_sample=100; rng = MersenneTwister(1234))
 
@@ -156,41 +141,3 @@ function projectionScheme(M::ExponentialFamilyManifolds.NaturalParametersManifol
     )
     return convert(ExponentialFamilyDistribution, M, n )
 end
-@show "compiles"
-# (Λ, u0, ut, mean_θ, var_θ, mean_memoryDecay) = (4.0, 0.3, 0.8943893770346933, transform(0.2), 10.0, 0.07)
-# forward_m = forward_message(Λ, u0, ut, -0.28, 1.14, mean_memoryDecay, 10000)
-# @show forward_m(-2.0), forward_m(-1.5), forward_m(1.0), forward_m(0.5), forward_m(0.0), forward_m(0.5), forward_m(1.0), forward_m(2.0)
-# (mean_out, var_out) = (-1.0, 2.0)
-# bacskward_m = x -> pdf(Normal(mean_out, var_out), x)
-# f = x -> backward_m(x) * forward_m(x)
-# M = ExponentialFamilyManifolds.get_natural_manifold(NormalMeanVariance, ())
-# λ = getnaturalparameters(convert(ExponentialFamilyDistribution, Normal(mean_out,var_out)))
-# x_0 = ExponentialFamilyManifolds.partition_point(M,λ)
-# kl = KL(M, x_0, f)
-# gard = ∇g(M, x_0, f)
-# @show kl, gard
-
-
-# θ = 0.6 
-# Λ = 10.0
-# u_0 = 0.3
-# u_t = 0.7
-# mean_out, var_out = -0.28, 1.14
-# mean_θ, var_θ    = 0.2, 4.0
-# mean_memoryDecay = 0.01
-# #backward belief propagation message for θ compute by Monte Carlo 
-# back_m = backard_message(Λ, u_0,u_t,mean_out,var_out, mean_memoryDecay,10000)
-# #forward message of θ 
-# forward_m = x -> pdf(Normal(mean_θ,var_θ),x) 
-# #Manifolds
-# M = ExponentialFamilyManifolds.get_natural_manifold(NormalMeanVariance, ())
-# # create an inital point in M (manifold) for gradient descent
-# λ = getnaturalparameters(convert(ExponentialFamilyDistribution, Normal(mean_θ,var_θ)))
-# x_0 = ExponentialFamilyManifolds.partition_point(M,λ)
-# #gradient descent
-# # typeof(backard_message)
-# # @show back_m(1.0) 
-# # @show forward_m(1.0)
-# n = projectionScheme(M, x_0, forward_m, back_m; step_size= 0.2)
-# @show mean(n), var(n)
-# transform(0.89)

@@ -1,0 +1,8 @@
+# Python dependencies for PESQ and STOI speech quality metrics
+# Required only for Experiment 2 (hearing aid personalization)
+# Install: pip install -r requirements.txt
+
+pesq>=0.0.4
+pystoi>=0.3.3
+numpy
+scipy

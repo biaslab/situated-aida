@@ -1,2 +1,26 @@
-.DS_Store
+# Julia artifacts
+Manifest.toml
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+
+# IDE / editor
+*.code-workspace
+.vscode/
 .claude/
+
+# Root-level generated outputs (exploratory, not canonical)
+/*.csv
+/*.png
+/*.pdf
+
+# Dev notebooks (not referenced in paper)
+/projection_analysis.ipynb
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

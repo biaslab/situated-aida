@@ -1,14 +1,4 @@
-import Pkg
-# Pkg.add("SampledSignals")
-# Pkg.add("DataStructures")
-# Pkg.add("Distributions")
-# Pkg.add("RxEnvironments")
-# Pkg.add("FileIO")
-# Pkg.add("FunctionWrappers")
-# Pkg.add("WAV")
-# Pkg.add("Plots")
-# Pkg.add("Rocket")
-
+# Dependencies managed via Project.toml
 using WAV
 using SampledSignals
 using DataStructures
@@ -18,40 +8,20 @@ using FileIO
 using FunctionWrappers
 using Rocket
 using Plots
+include("../src/common.jl")
 include("hearingaid.jl")
 include("pnr.jl")
 include("../metrics/metrics.jl")
 include("../model/happiness_tracking.jl")
-# include("hearingaid.jl")
-# include("../agents/user.jl")
-# include("../generative_model/happiness_tracking.jl")
 
 export create_world, listen
 
-#------------------------------------------------------------------------
-# Data Structures --------------------------------------------------------
-#------------------------------------------------------------------------
-
-# struct Gains
-#     gains::Vector{Float64}
-# end
-
-
-
-struct Feedback 
-    data::Union{Bool,Nothing}
-end
-convert_bool(x::Union{Bool, Nothing}) = x === nothing ? 0.0 : x ? 1.0 : -1.0 # Convert Feedback to Float64, in order to use it in an RxInfer model
-
-
-struct Setting{T}
-    parameters::T
-end
+# Types Feedback, Setting, RxAgent, SettingFunc, convert_bool, transform/back_transform,
+# random_policy, wrapped_random_policy are defined in src/common.jl
 
 #------------------------------------------------------------------------
 # Environment Entities --------------------------------------------------------
 #------------------------------------------------------------------------
-
 
 mutable struct World
     sound::SampleBuf{Float64,2}
@@ -63,88 +33,7 @@ World(sound) = World(sound, 1, 1, sound.samplerate)
 
 struct User end
 
-# Agent------------------------------------------------------------------------
-
-const SettingFunc{T} = FunctionWrappers.FunctionWrapper{Vector{Setting{T}}, Tuple{Vector{Setting{T}}, Vector{Feedback}}}
-
-mutable struct RxAgent{T} 
-    user_preference::Dict{Symbol,Any}
-    settings_history::Vector{Setting{T}}
-    feedback_history::Vector{Feedback} 
-    policy::SettingFunc{T} # for generating a planning 
-    planning::Vector{Setting{T}}  # for planning future settings
-end
-
-
-RxAgent{T}() where T = RxAgent{T}(Dict{Symbol,Any}(), Setting{T}[], Feedback[], wrapped_random_policy , Setting{T}[])
-RxAgent{T}(user_preference::Dict{Symbol, Any}, policy::SettingFunc{T}) where T = RxAgent{T}(user_preference, Setting{T}[], Feedback[], policy, Setting{T}[])
-
-function random_policy(settings_history::Vector{Setting{Float64}}, feedback_history::Vector{Feedback})
-    set = rand()
-    return Setting(set)
-end
-
-wrapped_random_policy = SettingFunc{Float64}(random_policy)
-
-
-# function RxAgent{Float64}(θ_mean::Float64, θ_var::Float64, Λ::Float64, u_0::Float64,policy::SettingFunc{Float64};indifferance=0.03::Float64)
-#     dict = Dict(:θ_mean => θ_mean, :θ_var => θ_var, :Λ => Λ, :u_0 => u_0,:indif => indifferance)
-#     return RxAgent{Float64}(dict, Setting{Float64}[], Feedback[], policy, Setting{Float64}[])
-# end
-
-function RxAgent{Float64}(θ_mean::Float64, θ_var::Float64, Λ::Float64, m_h_0::Float64, V_h_0::Float64, policy::SettingFunc{Float64};τ=0.03::Float64)
-    dict = Dict(:θ_mean => θ_mean, :θ_var => θ_var, :Λ => Λ, :h0_mean => m_h_0, :h0_var => V_h_0, :τ => τ)
-    return RxAgent{Float64}(dict, Setting{Float64}[], Feedback[], policy, Setting{Float64}[])
-end
-
-# RxAgent{Float64}(θ_prior_mean_init, θ_prior_var_init, Λ, h_ref, θ_prior_var_init, wrapped_random_policy; τ=τ)
-
-
-
-
-# #Update agent when received Feedback from the user
-# update!(agent::RxAgent{T}, feedback::Feedback) where T = begin 
-#     if !isempty(agent.user_preference)
-#         push!(agent.feedback_history,feedback)
-#         if isempty(agent.planning)
-#             # u = last(agent.settings_history).parameters
-#             u = [ transform(i.parameters) for i in agent.settings_history]
-#             d = agent.user_preference
-#             feedbacks = [ convert_bool(i.data) for i in agent.feedback_history]
-#             # RxInfer.disable_inference_error_hint!()
-#             result = infer(
-#                 model =  EUM_linearization(u=u, β=0.0001, Λ=d[:Λ], τ=d[:τ], K=length(feedbacks), m_h_0=d[:h0_mean], V_h_0=d[:h0_var], m_theta=d[:θ_mean], V_theta=d[:θ_var]),
-#                 data = (r=feedbacks,),
-#                 # meta = delta_meta,
-#                 # constraints = no_variational_constraints(),
-#                 initialization = init(0.2,1.0),
-#                 free_energy = false,  
-#                 showprogress = true,)
-#             θ_posterior = result.posteriors[:θ]
-#             m, v = mean_var(θ_posterior)
-#             agent.user_preference[:θ_mean] = m
-#             agent.user_preference[:θ_var] = v
-#             print("Agent recieves a feedback $(feedback.data) from the HAUser and upadte user_preference.\n")
-#         else
-#             print("Agent recieves a feedback $(feedback.data) from the HAUser but do not update user_preference because the scanning section not ended.\n")
-#         end
-#     end
-# end
-
-# User{T} ------------------------------------------------------------------------
-# const FeedbackFunc{T} = FunctionWrappers.FunctionWrapper{Feedback, Tuple{Setting{T}}} 
-
-# mutable struct User{T}  
-#     compute_feedback::FeedbackFunc{T}
-#     data::Dict{Symbol,Any}
-# end
-
-# User{T}(compute_feedback::FeedbackFunc{T}) where T = User{T}(compute_feedback::FeedbackFunc{T},Dict{Symbol, Any}())
-# User{Float64}(compute_feedback::FeedbackFunc{T},β::Float64) where T = User{T}(compute_feedback::FeedbackFunc{T},Dict(:β => β))
-# easyUserModel = (setting::Setting{Float64}) -> Feedback(true)
-# wrapped_simpleUserModel = FeedbackFunc{Float64}(easyUserModel)
-
-
+RxAgent{T}() where T = RxAgent{T}(Dict{Symbol,Any}(), Setting{T}[], Feedback[], wrapped_random_policy, Setting{T}[])
 
 #------------------------------------------------------------------------
 # RxEnvironment Interactions --------------------------------------------------------
@@ -267,34 +156,6 @@ function RxEnvironments.receive!(agent::RxAgent{T}, user::User,feedback::Feedbac
     end
 end
 
-# function RxEnvironments.receive!(agent::RxAgent{T}, user::User,feedback::Feedback) where T
-#     if !isempty(agent.user_preference)
-#         push!(agent.feedback_history,feedback)
-#         if isempty(agent.planning)
-#             # u = last(agent.settings_history).parameters
-#             u = [ transform(i.parameters) for i in agent.settings_history]
-#             d = agent.user_preference
-#             feedbacks = [ convert_bool(i.data) for i in agent.feedback_history]
-#             # RxInfer.disable_inference_error_hint!()
-#             result = infer(
-#                 model = EUM_linearization(u=u, β=0.0001, Λ=d[:Λ], τ=d[:τ], K=length(feedbacks), m_h_0=d[:h0_mean], V_h_0=d[:h0_var], m_theta=d[:θ_mean], V_theta=d[:θ_var]),
-#                 data  = (r=feedbacks,),
-#                 # meta = delta_meta,
-#                 # constraints = no_variational_constraints(),
-#                 initialization = init(0.2,1.0),
-#                 free_energy = false,  
-#                 showprogress = true,)
-#             θ_posterior = result.posteriors[:θ]
-#             m, v = mean_var(θ_posterior)
-#             agent.user_preference[:θ_mean] = m
-#             agent.user_preference[:θ_var] = v
-#             print("Agent recieves a feedback $(feedback.data) from the HAUser and upadte user_preference.\n")
-#         else
-#             print("Agent recieves a feedback $(feedback.data) from the HAUser but do not update user_preference because the scanning section not ended.\n")
-#         end
-#     end
-# end
-
 #------------------------------------------------------------------------
 # Create the Markov Blanket World --------------------------------------------------------
 #------------------------------------------------------------------------
@@ -403,16 +264,7 @@ function pesq_evaluation(gmin::Float64, clean_sound, noisy_audio_file)
     return Metrics.pesq_score(clean.data,noisy.data,Int(fs))
 end
 
-function logit(x::Float64)
-    return  log(x/(1-x))
-end
-
-function inverse_logit(x::Float64)
-    return exp(x)/(1+exp(x))
-end
-
-transform = logit
-back_transform = inverse_logit
+# logit, inverse_logit, transform, back_transform are defined in src/common.jl
 
 normalise_pesq(x) = x  / 5.0
 

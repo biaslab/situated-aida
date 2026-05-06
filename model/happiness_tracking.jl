@@ -1,13 +1,4 @@
-# import Pkg; Pkg.add("RxInfer")
-# import Pkg; Pkg.add("Distributions")
-# import Pkg; Pkg.add("Random")
-# import Pkg; Pkg.add("Plots")
-# import Pkg; Pkg.add("BenchmarkTools")
-# import Pkg; Pkg.add("Parameters")
-# import Pkg; Pkg.add("DomainSets")
-# import Pkg; Pkg.add("StatsFuns")        
-# import Pkg; Pkg.add("StableRNGs")
-
+# Dependencies managed via Project.toml
 using StableRNGs, Random, Plots, Distributions
 using RxInfer, Distributions, Random, Plots, BenchmarkTools, Parameters,DomainSets
 using StatsFuns: normcdf, normpdf
