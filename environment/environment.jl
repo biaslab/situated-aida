@@ -59,7 +59,7 @@ function RxEnvironments.receive!(agent::RxAgent{T}, user::HAUser{T},feedback::Fe
     end
 end
 
-function RxEnvironments.receive!(user::HAUser{T},agent::RxAgent{T},setting::Setting{T})
+function RxEnvironments.receive!(user::HAUser{T},agent::RxAgent{T},setting::Setting{T}) where T
     print("HAUser recieves a setting from the agent and update its judgement.\n")
 end
 
