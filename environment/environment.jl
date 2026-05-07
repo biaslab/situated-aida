@@ -5,7 +5,6 @@ using RxEnvironments
 using FileIO
 include("../src/common.jl")
 include("user.jl")
-include("agent.jl")
 include("../model/happiness_tracking.jl")
 
 
