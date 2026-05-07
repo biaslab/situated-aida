@@ -22,7 +22,6 @@ RxEnvironments.emits(::RxAgent{T},::HAUser{T}) where T= true
 
 # What to send --------------------------------------------------------
 function RxEnvironments.what_to_send(agent::RxAgent{T}, user::HAUser{T}, setting::Setting{T}) where T
-    # print( "HAUser send a new feedback to agent\n")
     user.memory_state[:h_ref] = rand(Normal(user.memory_state[:h_ref],user.memory_state[:β]))
     return user.compute_feedback(setting,user.memory_state[:h_ref])
 end
@@ -55,12 +54,12 @@ function RxEnvironments.receive!(agent::RxAgent{T}, user::HAUser{T},feedback::Fe
             print("Agent recieves a feedback $(feedback.data) from the HAUser and upadte user_preference.\n")
         else
             print("Agent recieves a feedback $(feedback.data) from the HAUser but do not update user_preference because the scanning section not ended.\n")
+
         end
     end
 end
 
-function RxEnvironments.receive!(user::HAUser{T},agent::RxAgent{T},setting::Setting{T}) where T
-    # compute_feedback!(HAUser, setting)
+function RxEnvironments.receive!(user::HAUser{T},agent::RxAgent{T},setting::Setting{T})
     print("HAUser recieves a setting from the agent and update its judgement.\n")
 end
 

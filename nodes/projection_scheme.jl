@@ -7,10 +7,8 @@ function KL(M::ExponentialFamilyManifolds.NaturalParametersManifold, p::Exponent
     ef = convert(ExponentialFamilyDistribution, M, p)
     μ  = mean(ef)
     v  = var(ef)
-    # @show v
     energy = mean(ClosedFormExpectation(), Logpdf(distrib), Normal(μ,v))
     out = - ExponentialFamily.entropy(Normal(μ,v)) - energy
-    # @show out
     return out
 end
 
@@ -32,7 +30,6 @@ function grad_to_natural_param(grad::Vector{Float64},λ::ExponentialFamilyManifo
     λ1 = λ[1][1]
     λ2 = λ[2][1]
     diff = [-(2*λ2)^(-1) λ1*(2*λ2^2)^(-1) ; λ1*(2*λ2^2)  -(λ1^2)/(2*λ2^3) + 1/(2*λ2^2)]
-    # @show diff
     ∇f = transpose(diff) * grad
     return ExponentialFamilyManifolds.ArrayPartition([∇f[1]],[∇f[2]])
 end
@@ -48,13 +45,11 @@ function KL(M::ExponentialFamilyManifolds.NaturalParametersManifold, p::Exponent
     ef = convert(ExponentialFamilyDistribution, M, p)
     μ  = mean(ef)
     v  = var(ef)
-    # @show μ,v
     integral, err = quadgk(f, -Inf, Inf)
     nb_sample = 1000
      #FIX A SEED, a gradient is too noise: check ExponentialFamilyPRojectionScheme.jl
     data = rand(rng,Normal(μ,sqrt(v)), nb_sample) # sample data from the distribution
     energy = sum(x -> log(f(x)), data)/nb_sample #monte carlo estimation of the expectation
-    # @show energy
     return - ExponentialFamily.entropy(Normal(μ,v)) - energy # + log(integral) # KL divergence
 end
 
@@ -71,22 +66,15 @@ function gradKL(M::ExponentialFamilyManifolds.NaturalParametersManifold, p::Expo
     m_h  = mean(ef)
     v_h  = var(ef)
     m1 ,m2 = derivative(expectationParameters(), ef)
-    # @show m1(1.1), m2(1.1)
 
     # Compute the integral over the entire real line
     integral, err = quadgk(f, -Inf, Inf)
-    # @show  integral, err
 
     # Generate a set of data for monte carlo.
     distΔh = Normal(m_h,sqrt(v_h))
     data = rand(rng,distΔh,nb_sample)
 
     #compute the gradient
-#         grad = mapreduce(x -> [
-#             (1 + logpdf(Normal(m_h, v_h), x) - log(f(x)) ) * m1(x),
-#             -(1 + logpdf(Normal(m_h, v_h), x) - log(f(x))) * m2(x)
-#             ], .+, data) ./ nb_sample
-#     return grad
     grad = mapreduce(x -> [
             (1 + logpdf(Normal(m_h, sqrt(v_h)), x) - log(f(x)) + log(integral)) * m1(x),
             (1 + logpdf(Normal(m_h, sqrt(v_h)), x) - log(f(x))+ log(integral)) * m2(x)

@@ -3,7 +3,7 @@
 Code repository for the paper:
 
 > R. Tresor, M. Hidalgo Araya, W. Nuijten, T. van de Laar, B. de Vries.
-> "Situated Hearing Aid Personalization as Bayesian Inference," 2025.
+> "Situated Hearing Aid Personalization as Bayesian Inference," 2026.
 
 ## Overview
 

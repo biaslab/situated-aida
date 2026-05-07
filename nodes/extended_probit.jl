@@ -11,7 +11,6 @@ struct ExtendedProbit end
     m_τ        = mean(q_τ)
     r          = mean(q_out) # Obtain location parameter of poinmass, in {-1, 0, 1}
     if v_in < 0.0
-        @show v_in
     end
     if r == 1.0
         temp = (m_in-m_τ)/(sqrt(1+v_in))

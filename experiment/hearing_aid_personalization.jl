@@ -18,7 +18,7 @@ BUFFER_DURATION_S = 0.015
 SPL_REF_DB = 0
 SPL_POWER_EST = 100
 GMINDB = 12
-audio_file = "../data/noisy.wav"
+audio_file = "./data/noisy.wav"
 result = []
 
 
@@ -175,7 +175,7 @@ NBANDS = 17
 BUFFER_DURATION_S = 0.015
 SPL_REF_DB = 0
 SPL_POWER_EST = 100
-audio_file = "../data/noisy.wav"
+audio_file = "./data/noisy.wav"
 
 Results = run_experiment(Λ, u_0, τ, β, θ_prior_var_init, audio_file ;seeds=[1235])
 
@@ -195,9 +195,7 @@ u_0_used = 0.1:0.1:0.5
 
 function batch_experiment(Λ_real, θ_real, u_0_used, τ_real, β_real, θ_prior_var_init_used)
     Results = []
-    @show 1.2
     for (Λ, u_0, τ, β, θ_prior_var_init) in Iterators.product(Λ_real, u_0_used, τ_real, β_real, θ_prior_var_init_used)
-        @show 1.3
         result = run_experiment( Λ, u_0, τ, β, θ_prior_var_init, audio_file)
         push!(Results, (Λ, u_0, τ, β, θ_prior_var_init,result))
     end

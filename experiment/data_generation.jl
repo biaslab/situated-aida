@@ -48,8 +48,3 @@ for i in 1:nb_feedback
     push!(feedbacks,r)
     push!(shresholds,[shrehold1,shrehold2])
 end
-@show "reference happiness: $h_ref"
-@show "settings tests: $u"
-@show "user feedbacks:$feedbacks"
-@show "happiness for each feedback: $h"
-@show shresholds

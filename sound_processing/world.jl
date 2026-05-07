@@ -122,10 +122,6 @@ function RxEnvironments.receive!(
     allpass_filter!(hearingaid)
 end
 
-# function RxEnvironments.receive!(hearingaid::HearingAid, agent::RxAgent, gains::Gains)
-#     update_weights!(hearingaid, gains.gains)
-# end
-
 # receive feedback from the user and update belief about user preference
 function RxEnvironments.receive!(agent::RxAgent{T}, user::User,feedback::Feedback) where T
     if !isempty(agent.user_preference)
@@ -271,7 +267,6 @@ normalise_pesq(x) = x  / 5.0
 sample_happiness(pesq_value::Float64, Λ::Float64, std::Float64) = rand(Normal(- sqrt(Λ*(transform(normalise_pesq(pesq_value)) - transform(normalise_pesq(4.4)))^2),std)) 
 
 function sample_feedback(pesq_t::Float64,pesq_0::Float64;Λ=4.0,β=1.0::Float64,τ=0.03::Float64) 
-    # @show "psq judgement"
     mean_h_t =  - sqrt(Λ*(transform(normalise_pesq(pesq_t)) - transform(normalise_pesq(4.4)))^2)
     mean_h_0 = - sqrt(Λ*(transform(normalise_pesq(pesq_0)) - transform(normalise_pesq(4.4)))^2.0)
     # Happiness update
@@ -280,11 +275,8 @@ function sample_feedback(pesq_t::Float64,pesq_0::Float64;Λ=4.0,β=1.0::Float64,
 
     #Feedback generation
     shrehold1 = normcdf(0.0,1.0, h_t - h_ref -  τ)
-    @show shrehold1
     shrehold2 = normcdf(0.0,1.0, h_t - h_ref + τ)
     temp = rand()
-    @show temp
-    # println("setting computed\n")
     if temp < shrehold1
         return Feedback(true) # Positive feedback
     elseif  temp > shrehold2

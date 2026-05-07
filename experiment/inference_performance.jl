@@ -124,9 +124,7 @@ u_0_used = 0.1:0.1:0.9
 
 function batch_experiment(Λ_real, θ_real, u_0_used, τ_real, β_real, θ_prior_var_init_used)
     Results = []
-    @show 1.2
     for (Λ, θ, u_0, τ, β, θ_prior_var_init) in Iterators.product(Λ_real, θ_real, u_0_used, τ_real, β_real, θ_prior_var_init_used)
-        @show 1.3
         result = run_experiment(θ, Λ, u_0, τ, β, θ_prior_var_init;)
         append!(Results, (Λ, θ, u_0, τ, β, θ_prior_var_init,result))
     end

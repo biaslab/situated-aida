@@ -1,12 +1,6 @@
 ############■ ClarityEval.jl — Hearing‑aid Metrics Suite (16 kHz) ■############
 
 
-# ENV["PYTHON"] = "/Users/raphaeltresor/miniconda3/bin/python3"
-# using Pkg
-# Pkg.build("PyCall")
-# using PyCall
-# pyimport_conda("clarity","pyclarity" )
-
 """
 EvalMetrics.jl
 
@@ -21,11 +15,6 @@ Julia wrapper for key speech intelligibility & quality metrics for monaural hear
 """
 module EvalMetrics
 using Pkg
-# Pkg.add("SampledSignals")
-# Pkg.add("PyCall")
-# Pkg.add("DSP")
-# Pkg.add("WAV")
-# Pkg.add("CSV")
 using PyCall
 using SampledSignals
 using DSP: resample
